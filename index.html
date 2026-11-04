@@ -395,6 +395,44 @@ footer p, footer > a:last-child { font-size: 10px; margin: 0px; color: rgb(65, 7
   *, ::before, ::after { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
 }
 </style>
+<style id="portfolio-motion">
+/* Individual transforms preserve the collage's original book rotations. */
+@keyframes float-art { 50% { translate: 0 -13px; } }
+@keyframes orbit-art { 50% { rotate: 12deg; } }
+@keyframes type-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes enter-page { from { opacity: 0; translate: 0 20px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > .eyebrow, .hero-copy > .intro, .hero-actions, .hero-location { animation: enter-page .8s both; }
+  .hero-copy > .intro { animation-delay: .15s; }
+  .hero-actions { animation-delay: .3s; }
+  .hero-location { animation-delay: .45s; }
+  h1 > em { display: inline-block; padding-right: .1em; animation: type-in 1.7s steps(12, end) .2s both; }
+  .book-front { animation: float-art 6s ease-in-out infinite; }
+  .book-back { animation: float-art 6s ease-in-out -.6s infinite; }
+  .digital-window { animation: float-art 7s ease-in-out -2s infinite; }
+  .art-disc { animation: float-art 5s ease-in-out -1s infinite; }
+  .art-note { animation: float-art 6.5s ease-in-out -3s infinite; }
+  .orbit { animation: orbit-art 14s ease-in-out infinite; }
+  .orbit-two { animation-delay: -7s; }
+  .reveal { opacity: 0; translate: 0 24px; transition: opacity .65s ease, translate .65s ease; }
+  .reveal.is-visible { opacity: 1; translate: 0 0; }
+  .process-art i, .skill-icon, .role-arrow { transition: translate .3s ease, rotate .3s ease; }
+  .process-grid article:hover .process-art i { translate: 0 -5px; }
+  .skill-grid article:hover .skill-icon { rotate: -12deg; }
+  .role:hover .role-arrow { translate: 4px -4px; }
+}
+.motion-toggle { position: fixed; bottom: 18px; right: 18px; z-index: 20; border: 1px solid #d6d9cc; border-radius: 30px; background: #f7f5eef2; color: #202521; box-shadow: 0 3px 18px #20252115; padding: 9px 14px; font-size: 11px; }
+.motion-toggle:hover { background: #d9eddf; }
+.no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
+.no-motion { scroll-behavior: auto; }
+.no-motion .reveal { opacity: 1; translate: 0 0; }
+.no-motion h1 > em { clip-path: none; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-toggle { display: none; }
+  .reveal { opacity: 1; translate: 0 0; }
+}
+
+</style>
 </head>
 <body>
 <header class="nav wrap"><a class="brand" href="#home" aria-label="Pankaj Semwal home">pankaj<span>✳</span><small>SEMWAL</small></a><nav aria-label="Main navigation"><a href="#about">About</a><a href="#experience">Experience</a><a href="#expertise">Expertise</a></nav><a class="nav-contact" href="#contact">Let’s connect <span>↗</span></a></header>
@@ -406,4 +444,29 @@ footer p, footer > a:last-child { font-size: 10px; margin: 0px; color: rgb(65, 7
 <section class="contact" id="contact"><div class="wrap"><p class="eyebrow">06 / THE NEXT CHAPTER</p><div class="contact-heading"><h2>Have something<br>in <em>mind?</em><span class="contact-star" aria-hidden="true">✳</span></h2><a class="circle-link" href="mailto:pankajsem@gmail.com" aria-label="Email Pankaj Semwal">↗</a></div><p class="contact-intro">A publishing challenge, a new idea, or a conversation about what comes next.<br>I’d love to hear from you.</p><div class="contact-details"><a href="mailto:pankajsem@gmail.com">pankajsem@gmail.com ↗</a><a href="https://github.com/pankajsem1984" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="tel:+918755947474">+91 87559 47474 ↗</a><a href="https://www.linkedin.com/in/pankaj-semwal-1171b3100" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><span>Dehradun, Uttarakhand, India</span></div><footer><a class="brand" href="#home">ps<span>✳</span></a><p>© 2026 Pankaj Semwal</p><a href="#home">Back to top ↑</a></footer></div></section>
 </main><script>const filters = document.querySelectorAll('[data-filter]'); const skills = document.querySelectorAll('[data-category]'); filters.forEach(button => button.addEventListener('click', () => { filters.forEach(filter => { const selected = filter === button; filter.classList.toggle('active', selected); filter.setAttribute('aria-pressed', String(selected)); }); skills.forEach(skill => { skill.hidden = button.dataset.filter !== 'all' && skill.dataset.category !== button.dataset.filter; }); }));</script>
 
+<button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
+<script id="portfolio-motion-script">
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motionToggle = document.querySelector('.motion-toggle');
+motionToggle.addEventListener('click', () => {
+  const paused = document.documentElement.classList.toggle('no-motion');
+  motionToggle.textContent = paused ? 'Play motion' : 'Pause motion';
+  motionToggle.setAttribute('aria-pressed', String(paused));
+});
+if (!motionPreference.matches && 'IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.about > div, .section-heading, .role, .skill-grid article, .process-grid article, .education > div, .contact-heading').forEach(element => {
+    element.classList.add('reveal');
+    revealObserver.observe(element);
+  });
+}
+
+</script>
 </body></html>
